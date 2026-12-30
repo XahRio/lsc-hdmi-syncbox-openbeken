@@ -1,0 +1,23 @@
+The bit-bang loop HDMISync_SendRam is placed in ITCM with
+__attribute__((noinline, section(".text.HDMISync_SendRam"))).
+The Beken linker scripts must know about that section, otherwise the loop is
+executed from flash and the WS2811 timing is broken (random colours).
+
+Do this in BOTH files:
+    sdk/beken_freertos_sdk/build/bk7231n.lds
+    sdk/beken_freertos_sdk/build/bk7231n_bsp.lds
+
+Find the .itcm.code section:
+
+    . = ORIGIN(itcm);
+    .itcm.code ALIGN(8) :
+    {
+        /* itcm 4KB code */
+        *(.text.intc_hdl_entry)
+        *(.text.HDMISync_SendRam*)        <-- ADD THIS LINE
+        *(.text.intc_irq)
+        ...
+
+Check after building:
+    arm-none-eabi-nm bk7231n.elf | grep SendRam
+The address must be in the ITCM range (0x003ff0xx).

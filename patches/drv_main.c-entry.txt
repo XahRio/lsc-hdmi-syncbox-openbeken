@@ -1,0 +1,26 @@
+--- src/driver/drv_main.c -----------------------------------------------------
+1) near the other driver includes (top of the file, around line 31):
+#include "drv_hdmisync.h"
+
+2) inside the g_drivers[] table, right before the closing #endif of the
+   BK7231N block (the block below was inserted at the end of the table):
+
+#if PLATFORM_BK7231N && PLATFORM_BEKEN_NEW
+	//drvdetail:{"name":"HDMISync",
+	//drvdetail:"title":"HDMI Sync Box (LSC 1st gen)",
+	//drvdetail:"descr":"Receives the 16x16 RGB frames sent by the box ESP32 over SPI (slave DMA) on a BK7231N.",
+	//drvdetail:"requires":"BK7231N"}
+	{ "HDMISync",                            // Driver Name
+	HDMISync_Init,                           // Init
+	HDMISync_RunEverySecond,                 // onEverySecond
+	HDMISync_AppendInformationToHTTPIndexPage, // appendInformationToHTTPIndexPage
+	NULL,                                    // runQuickTick
+	HDMISync_Shutdown,                       // stopFunction
+	NULL,                                    // onChannelChanged
+	NULL,                                    // onHassDiscovery
+	false,                                   // loaded
+	},
+#endif
+
+--- platforms/obk_main.mk -----------------------------------------------------
+OBKM_SRC  += $(OBK_SRCS)driver/drv_hdmisync.c
