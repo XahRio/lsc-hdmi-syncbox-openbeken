@@ -152,17 +152,62 @@ Nothing special to configure — the page is served by the box itself.
 
 ## Calibrating the strip
 
-**Zone split.** The strip of the 1st-gen kit is **28 WS2811 sections**
-(84 LEDs, 3 LEDs per IC, 12 V, 2.6 m). Do not send more sections than the strip
-has: the chain simply ignores the extra data and the mapping ends up wrong.
-With the strip mounted starting at the bottom-left corner, up the left side,
-across the top and down the right side, the driver's order matches:
+**Zone split — the "chaser" method.**
 
-1. run `HDMISync_Walk 500` — a white dot walks the strip;
-2. count the steps between the corners, e.g. 7 (bottom-left→top-left),
-   14 (top-left→top-right), 7 (top-right→bottom-right);
-3. `HDMISync_ZoneSet 7 14 7`;
-4. `HDMISync_TestOff` to go back to ambilight.
+The driver cuts the strip into three runs, in this fixed order:
+
+| Run | Direction | Meaning |
+|---|---|---|
+| `left`  | bottom → top    | starts at the strip's **first** section (index 0) |
+| `top`   | left → right    | |
+| `right` | top → bottom   | ends at the strip's **last** section |
+
+So mount the strip the way the kit intends: start at the **bottom-left**
+corner of the TV, go **up** the left edge, **across** the top, then **down**
+the right edge to the bottom-right corner.
+
+The strip of the 1st-gen kit has **28 WS2811 sections** (84 LEDs, 3 LEDs per
+IC, 12 V, 2.6 m). Send exactly as many sections as the strip has: the chain
+silently ignores any extra slots, which shifts the whole mapping.
+
+To find your numbers:
+
+1. Start the chaser: command `HDMISync_Walk 500` (500 ms per step) — or the
+   **Chenillard** button on the `/hdmisync` page (800 ms per step).
+   One **white section** lights up and moves along the strip: index 0 = first
+   section (bottom-left), then 1, 2, … up to the last section, then it loops.
+2. Follow the white dot and count the steps, i.e. how many section-to-section
+   moves between the corners:
+   - `L` = bottom-left → top-left corner;
+   - `T` = top-left → top-right corner;
+   - `R` = top-right → bottom-right corner.
+   Check: `L + T + R` must equal the number of sections on your strip (28 on
+   the kit strip).
+3. Apply the split (it is saved to flash):
+   `HDMISync_ZoneSet L T R`
+   Example for the kit strip mounted on a 65" TV: `HDMISync_ZoneSet 7 14 7`.
+4. Stop the chaser: `HDMISync_TestOff`. The ambilight resumes with the next
+   frame from the box.
+
+Tips:
+
+- `HDMISync_TestIdx <i>` lights just section `i` (white by default) without
+  animation — handy to confirm a boundary: `HDMISync_TestIdx 0` must be the
+  section at the bottom-left corner, and the last index (e.g. `27`) the one at
+  the bottom-right corner. Leave with `HDMISync_TestOff`.
+- If the dot disappears for a moment before the cycle starts again, you are
+  sending more sections than the strip has → lower the split total until the
+  dot moves continuously from the first to the last section.
+- While the chaser runs, the normal ambilight is paused (that's the test
+  mode); `HDMISync_TestOff` always gives it back.
+- If the colours come out mirrored left/right, the strip is mounted the other
+  way round (data flowing from the bottom-right corner): the driver assumes the
+  kit's direction, starting bottom-left and going up — remount the strip that
+  way.
+
+The web page (`/hdmisync`) shows the current split (`left / top / right`
+fields + OK button) so the same steps can be done with sliders instead of
+commands.
 
 **Bit timing.** Defaults `n0h=4 n0l=11 n1h=11 n1l=4` (≈1250 ns/bit) were
 measured on the stock clock of this box. Symptoms of a bad timing: whole strip
