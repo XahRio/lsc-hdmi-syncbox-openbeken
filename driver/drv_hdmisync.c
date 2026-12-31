@@ -100,11 +100,11 @@ static uint32_t g_walk_last = 0;
 static int g_n0h = 4, g_n0l = 11, g_n1h = 11, g_n1l = 4; // calibrated: 1250 ns/bit on this box
 static int g_cal_zero_ns = 0, g_cal_one_ns = 0, g_cal_iter_ps = 0;
 static int g_fade_ms = 60;
-static uint32_t g_black_sum = 512; // frames whose byte sum is below this are treated as black (no-signal / idle junk) // 0 = instant (legacy); >0 = fade time constant in ms (user-tuned)
+static uint32_t g_black_sum = 2000; // frames whose byte sum is <= this are treated as black (no-signal / idle junk)
 static uint8_t g_target_rgb[SYNC_LEDS_MAX * 3];
 static uint8_t g_cur_rgb[SYNC_LEDS_MAX * 3];
 static volatile int g_target_leds = 0;
-static xTaskHandle g_fade_task = NULL; // >=0: force this colour on all leds (bring-up test)
+static xTaskHandle g_fade_task = NULL;
 
 static uint8_t g_rx_buf[SYNC_FRAME_BYTES] __attribute__((aligned(16)));
 

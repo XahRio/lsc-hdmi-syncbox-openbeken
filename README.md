@@ -129,7 +129,7 @@ compiled defaults at reboot.
 | `HDMISync_Smooth <0..7>` | **temporal smoothing** (0 = off) |
 | `HDMISync_ZoneSet <l> <t> <r>` | **strip split** left/top/right, `l+t+r <= 40` |
 | `HDMISync_Fade <0..2000>` | fade time constant in ms (0 = instant, default 60) |
-| `HDMISync_BlackSum <n>` | frame treated as black when byte sum ≤ n (default 512 of 195 840) |
+| `HDMISync_BlackSum <n>` | frame treated as black when byte sum ≤ n (default 2000 of 195 840 — measured TV-off junk frames sit around 600–900) |
 | `HDMISync_Test r g b` | force one colour on the whole strip (debug) |
 | `HDMISync_TestOff` | leave test / chaser mode |
 | `HDMISync_TestIdx <i>` | light segment `i` only (white unless a Test colour is set) |
@@ -146,7 +146,7 @@ or from the OpenBeken web console.
 - `http://<box-ip>/hdmisync` — sliders (brightness, gamma, fade, black
   threshold), zone split (L/H/R), test buttons and a chaser button, live status.
 - `http://<box-ip>/hdmisync/state` — JSON snapshot:
-  `{"bright":100,"gamma":200,"fade":60,"blk":512,"left":7,"top":14,"right":7,"frames":…,"zero":…,"sent":…,"test":0}`
+  `{"bright":100,"gamma":200,"fade":60,"blk":2000,"left":7,"top":14,"right":7,"frames":…,"zero":…,"sent":…,"test":0}`
 
 Nothing special to configure — the page is served by the box itself.
 
